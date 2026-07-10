@@ -1,0 +1,8 @@
+<h1>500 Server issue has occurred</h1>
+<p>Something went wrong !</p>
+
+{% if user.is_authenticated %}
+    <a href="{% url 'dashboard' %}" type="button">Back</a>
+{% else %}
+    <a href="{% url 'login' %}" type="button">Back</a>
+{% endif %}

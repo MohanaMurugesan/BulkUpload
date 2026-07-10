@@ -1,0 +1,633 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+<title>Dashboard | Goods Vault</title>
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-4">
+
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        <i class="bi bi-box-seam-fill text-primary me-2"></i>
+                        Product Inventory
+                    </h3>
+
+                    <p class="text-muted mb-0">
+                        View and manage all uploaded products.
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap align-items-center">
+
+                    {% if products %}
+                        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+                            Total Product{{ products|length|pluralize }} :  {{ products|length }}
+                        </span>
+                    {% endif %}
+
+                    <button
+                        type="button"
+                        class="btn btn-primary rounded-3"
+                        data-bs-toggle="modal"
+                        data-bs-target="#uploadModal">
+
+                        <i class="bi bi-cloud-upload me-2"></i>
+                        Upload Products
+
+                    </button>
+
+                </div>
+            </div>
+
+        {% if products %}
+
+
+            <div class="table-responsive mt-4">
+
+                <table
+                    id="report"
+                    class="table table-hover table-bordered align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th class="text-center bg-primary text-white fs-6">ID</th>
+                            <th class="text-center bg-primary text-white fs-6">Name</th>
+                            <th class="text-center bg-primary text-white fs-6">Category</th>
+                            <th class="text-center bg-primary text-white fs-6">Shop</th>
+                            <th class="text-center bg-primary text-white fs-6">Description</th>
+                            <th class="text-center bg-primary text-white fs-6">Price</th>
+                            <th class="text-center bg-primary text-white fs-6">Edit</th>
+                            <th class="text-center bg-primary text-white fs-6">Delete</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in products %}
+
+                        <tr>
+
+                            <td class="text-center fw-semibold">
+                                {{ product.id }}
+                            </td>
+
+                            <td>
+                                <span class="fw-semibold">
+                                    {{ product.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-primary-subtle text-dark border">
+                                    {{ product.category }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ product.shop_name }}
+                            </td>
+
+                            <td class="text-muted">
+                                {{ product.description }}
+                            </td>
+
+                            <td class="text-center fw-semibold">
+                                ₹{{ product.price }}
+                            </td>
+
+                            <td class="text-center">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary btn-sm rounded-3 edit-btn"
+
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editModal"
+
+                                    data-id="{{ product.id }}"
+                                    data-name="{{ product.name }}"
+                                    data-category="{{ product.category }}"
+                                    data-shop="{{ product.shop_name }}"
+                                    data-description="{{ product.description }}"
+                                    data-price="{{ product.price }}"
+
+                                    data-update-url="{% url 'update_product' product.id %}">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </button>
+
+                            </td>
+
+                            <td class="text-center">
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'delete_product' product.id %}"
+                                    class="d-inline delete-form">
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-danger btn-sm rounded-3">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        {% else %}
+
+        <div class="card-body py-5 text-center">
+
+            <div
+                class="bg-primary bg-opacity-10 rounded-circle d-inline-flex justify-content-center align-items-center mb-3"
+                style="width:70px;height:70px;">
+
+                <i class="bi bi-box-seam text-primary fs-2"></i>
+
+            </div>
+
+            <h3 class="fw-bold">
+                Welcome {{user.username}}
+            </h3>
+
+            <p class="text-muted mb-4">
+                Download the sample template, fill your product details, and upload your first Excel file.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg rounded-4">
+
+            <form method="POST" action="{% url 'upload' %}" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="modal-header border-0 bg-primary-subtle py-3">
+
+                    <div>
+                        <h4 class="modal-title fw-bold text-primary" id="uploadModalLabel">
+                            <i class="bi bi-cloud-upload me-2"></i>
+                            Upload Products
+                        </h4>
+
+                        <p class="text-muted small mb-0">
+                            Upload your Excel file to preview and import products.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Choose Excel File
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            name="excel_file"
+                            class="form-control"
+                            accept=".xlsx,.xls"
+                            required>
+
+                        <div class="form-text">
+                            Only .xlsx and .xls files are allowed.
+                        </div>
+
+                    </div>
+
+
+                    <div class="alert alert-primary border-primary-subtle rounded-4 mb-4">
+
+                        <div class="d-flex gap-3">
+
+                            <div>
+                                <i class="bi bi-info-circle-fill fs-4 text-primary"></i>
+                            </div>
+
+                            <div>
+
+                                <h5 class="fw-bold mb-2">
+                                    Upload Guide
+                                </h5>
+
+                                <p class="mb-2">
+                                    New to upload? Download the sample template before uploading.
+                                </p>
+
+
+                                <p><strong>Note: </strong>Do not rename column names</p>
+
+                                <a href="{%url 'download_template' %}"
+                                    class="btn btn-outline-primary"
+                                    download>
+                                        Download Template
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                  
+                </div>
+
+                <div class="modal-footer border-0 px-4 pb-4">
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary rounded-3"
+                        data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary rounded-3">
+
+                        <i class="bi bi-cloud-upload me-2"></i>
+                        Upload File
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg rounded-4">
+
+            <form method="POST" id="editForm">
+
+                {% csrf_token %}
+
+                <div class="modal-header border-0 bg-primary-subtle py-3">
+
+                    <h4 class="modal-title fw-bold text-primary" id="editModalLabel">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Edit Product
+                    </h4>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-4">
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Product Name
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text bg-white">
+                                    <i class="bi bi-box text-primary"></i>
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="editName"
+                                    name="name"
+                                    class="form-control"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Category
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text bg-white">
+                                    <i class="bi bi-tags text-primary"></i>
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="editCategory"
+                                    name="category"
+                                    class="form-control"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Shop Name
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-shop text-primary"></i>
+                            </span>
+
+                            <input
+                                type="text"
+                                id="editShop"
+                                name="shop_name"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Description
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-card-text text-primary"></i>
+                            </span>
+
+                            <textarea
+                                id="editDescription"
+                                name="description"
+                                rows="4"
+                                class="form-control"
+                                required></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <label class="form-label fw-semibold">
+                            Price
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                ₹
+                            </span>
+
+                            <input
+                                type="number"
+                                id="editPrice"
+                                name="price"
+                                class="form-control"
+                                min="0"
+                                step="0.01"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0 px-4 pb-4">
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary rounded-3"
+                        data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary rounded-3">
+
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{% if messages %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    {% for message in messages %}
+
+        Swal.fire({
+            icon: "{% if 'error' in message.tags %}error{% elif 'success' in message.tags %}success{% elif 'warning' in message.tags %}warning{% else %}info{% endif %}",
+            title: "",
+            html: "{{ message|escapejs }}",
+            toast: false,
+            position: "center",
+            showConfirmButton: false,
+            showCloseButton: true,
+            allowOutsideClick: false
+        });
+
+    {% endfor %}
+
+});
+</script>
+{% endif %}
+
+
+<script>
+$(document).ready(function () {
+
+    // DataTable
+    if ($('#report').length) {
+
+        $('#report').DataTable({
+
+            pageLength: 10,
+
+            lengthMenu: [
+                [10, 25, 50, -1],
+                [10, 25, 50, "All"]
+            ],
+
+            ordering: true,
+            searching: true,
+            paging: true,
+            info: true,
+
+            columnDefs: [
+                {
+                    orderable: false,
+                    targets: [6, 7]
+                }
+            ],
+
+            language: {
+
+                search: "",
+                searchPlaceholder: "🔍 Search products...",
+
+                lengthMenu: "Show _MENU_",
+
+                info: "Showing _START_ to _END_ of _TOTAL_ products",
+
+                paginate: {
+                    previous: "←",
+                    next: "→"
+                },
+
+                zeroRecords: "No matching products found",
+
+                emptyTable: "No products available"
+
+            },
+
+            dom:
+                "<'row align-items-center mb-4'<'col-md-6'l><'col-md-6'f>>" +
+                "<'row'<'col-12'tr>>" +
+                "<'row align-items-center mt-4'<'col-md-5'i><'col-md-7 d-flex justify-content-end'p>>"
+
+        });
+
+    }
+
+
+    // Delete Confirmation
+    $(document).on("submit", ".delete-form", function (e) {
+
+        const form = this;
+
+        if ($(form).data("confirmed")) {
+            return true;
+        }
+
+        e.preventDefault();
+
+        Swal.fire({
+
+            title: "Delete Product?",
+            text: "This action cannot be undone.",
+            icon: "warning",
+
+            showCancelButton: true,
+
+            confirmButtonText: "Yes, Delete",
+            cancelButtonText: "Cancel",
+
+            confirmButtonColor: "#dc3545"
+
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+
+                $(form).data("confirmed", true);
+
+                form.requestSubmit();
+
+            }
+
+        });
+
+    });
+
+
+    // Edit Modal Data Fill
+    $(document).on("click", ".edit-btn", function () {
+
+        const button = $(this);
+
+        $("#editName").val(button.data("name"));
+        $("#editCategory").val(button.data("category"));
+        $("#editShop").val(button.data("shop"));
+        $("#editDescription").val(button.data("description"));
+        $("#editPrice").val(button.data("price"));
+
+        $("#editForm").attr("action", button.data("update-url"));
+
+    });
+
+});
+</script>
+
+{% endblock %}

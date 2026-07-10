@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}
+<title>Register | Goods Vault</title>
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center align-items-center"
+     style="min-height: calc(100vh - 120px);">
+
+    <div class="col-11 col-sm-8 col-md-6 col-lg-4 col-xl-3">
+
+        <div class="card border-0 shadow-sm rounded-4">
+
+            <div class="card-body p-4">
+
+                <!-- Header -->
+                <div class="text-center mb-4">
+
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex justify-content-center align-items-center mb-3"
+                         style="width:64px; height:64px;">
+
+                        <i class="bi bi-person-plus-fill text-primary fs-3"></i>
+
+                    </div>
+
+                    <h4 class="fw-bold mb-1">
+                        Create Account
+                    </h4>
+
+                    <p class="text-muted small mb-0">
+                        Register to start managing your inventory.
+                    </p>
+
+                </div>
+
+                <form method="POST" action="{% url 'register' %}">
+
+                    {% csrf_token %}
+
+                    <!-- Full Name -->
+                    <div class="mb-3">
+
+                        <label for="name" class="form-label small fw-semibold">
+                            Name<span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group input-group-sm">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-person text-primary"></i>
+                            </span>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="name"
+                                name="name"
+                                placeholder="Enter full name"
+                                autocomplete="name"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+
+                        <label for="email" class="form-label small fw-semibold">
+                            Email Address<span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group input-group-sm">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-envelope text-primary"></i>
+                            </span>
+
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="email"
+                                name="email"
+                                placeholder="Enter email address"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+
+                        <label for="password" class="form-label small fw-semibold">
+                            Password<span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group input-group-sm">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-lock text-primary"></i>
+                            </span>
+
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="password"
+                                name="password"
+                                placeholder="Password must be atleast 8 characters"
+                                autocomplete="new-password"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-3">
+
+                        <label for="confirm_password" class="form-label small fw-semibold">
+                            Confirm Password<span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group input-group-sm">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-shield-lock text-primary"></i>
+                            </span>
+
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Confirm password"
+                                autocomplete="new-password"
+                                required>
+
+                        </div>
+
+                    </div>
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if 'inline_error' in message.tags %}
+
+                                <div class="text-danger small mt-2">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ message }}
+                                </div>
+
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Register Button -->
+                    <div class="d-grid mb-3">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-sm">
+
+                            <i class="bi bi-person-check-fill me-2"></i>
+                            Create Account
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div class="text-center small">
+
+                    <span class="text-muted">
+                        Already have an account?
+                    </span>
+
+                    <a
+                        href="{% url 'login' %}"
+                        class="text-primary fw-semibold text-decoration-none">
+
+                        Login
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
