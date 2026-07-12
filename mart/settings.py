@@ -28,7 +28,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
 
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "").split(",") if host.strip()]
 # ALLOWED_HOSTS = ["127.0.0.1","localhost",]
@@ -85,7 +85,7 @@ WSGI_APPLICATION = 'mart.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 
-if SERVER_TYPE == "DEMO":
+if SERVER_TYPE == "DEV":
     url = urllib.parse.urlparse(os.environ["DATABASE_URL"])
     DATABASES = {
         "default": {
