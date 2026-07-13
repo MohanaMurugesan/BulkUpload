@@ -91,6 +91,4 @@ celery -A project_name worker --loglevel=info
 
 Replace `project_name` with the Django project folder that contains `settings.py`.
 
-## Author
 
-Mohana Murugesan

@@ -1,13 +1,13 @@
-from celery import shared_task
+#from celery import shared_task
 from django.core.mail import EmailMessage
 from django.conf import settings
 import os
 
 
-@shared_task
+#@shared_task
 def send_invalid_excel_email(recipient_email, attachment_path):
 
-    if settings.SERVER_TYPE == settings.PRODUCTION_SERVER:
+    if settings.SERVER_TYPE == settings.PRODUCTION_SERVE:
         # Send email only if the server type is PRODUCTION
         recipient_email = [recipient_email]
     else:
