@@ -33,7 +33,7 @@ def register(request):
             messages.error(request, "Username already exists", extra_tags="inline_error")
             return redirect('register')
 
-        if not email.endswith("@gmail.com","@inessconsulting.com"):
+        if not email.endswith(("@gmail.com","@inessconsulting.com")):
             messages.error(request, "Only Gmail addresses are allowed.", extra_tags="inline_error")
             return redirect('register')
 
