@@ -7,7 +7,7 @@ import os
 #@shared_task
 def send_invalid_excel_email(recipient_email, attachment_path):
 
-    if settings.SERVER_TYPE == settings.PRODUCTION_SERVE:
+    if settings.SERVER_TYPE == settings.PRODUCTION_SERVER:
         # Send email only if the server type is PRODUCTION
         recipient_email = [recipient_email]
     else:
@@ -29,7 +29,7 @@ def send_invalid_excel_email(recipient_email, attachment_path):
             Product Import Team
             """,
         from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[recipient_email],
+        to=recipient_email,
     )
 
     email.attach_file(attachment_path)
