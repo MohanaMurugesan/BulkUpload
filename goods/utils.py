@@ -42,4 +42,4 @@ def create_invalid_excel(invalid_rows):
 
     workbook.save(file_path)
 
-    return str(file_path)
+    return file_path

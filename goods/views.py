@@ -419,7 +419,10 @@ def import_preview_data(request, preview_data):
     if invalid_rows:
 
         file_path = create_invalid_excel(invalid_rows)
-        send_invalid_excel_email(request.user.email, file_path)
+        try:
+            send_invalid_excel_email(request.user.email, file_path)
+        finally:
+            file_path.unlink(missing_ok=True)
 
         request.session.pop("preview_data", None)
 
