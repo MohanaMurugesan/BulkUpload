@@ -53,7 +53,7 @@ def register(request):
 
         messages.success(
             request,
-            f"Account created successfully for {user.username}."
+            f"Account created successfully for <strong>{user.username}</strong>.",extra_tags="register_success"
         )
 
         return redirect("login")

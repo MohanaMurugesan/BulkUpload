@@ -32,9 +32,9 @@ class RegistrationForm(forms.Form):
 
         email = self.cleaned_data["email"].strip().lower()
 
-        if not email.endswith("@gmail.com"):
+        if not email.endswith(("@gmail.com","@inessconsulting.com")):
             raise forms.ValidationError(
-                "Only Gmail addresses ending with @gmail.com are accepted."
+                "Only Gmail addresses ending with @gmail.com or @inessconsulting.com are accepted."
             )
 
         if User.objects.filter(email__iexact=email).exists():

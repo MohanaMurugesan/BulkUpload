@@ -445,7 +445,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .toLowerCase();
 
         const gmailPattern =
-            /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+            /^[a-zA-Z0-9._%+-]+@(gmail\.com|inessconsulting\.com)$/i;
 
         let hasError = false;
 
@@ -454,7 +454,7 @@ document.addEventListener("DOMContentLoaded", function () {
             showError(
                 emailInput,
                 emailError,
-                "Enter a valid @gmail.com email address."
+                "Enter a valid email address."
             );
 
             hasError = true;
