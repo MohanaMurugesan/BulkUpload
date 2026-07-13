@@ -6,6 +6,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('register/',register,name='register'),
+    path("validate-registration-email/",validate_registration_email,name="validate_registration_email"),
     path('',userlogin,name='login'),
     path('dashboard/', dashboard, name='dashboard'),
     path('update-profile/', update_profile, name='update_profile'),

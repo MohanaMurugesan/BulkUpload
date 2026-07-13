@@ -35,141 +35,119 @@
 
                 </div>
 
-                <form method="POST" action="{% url 'register' %}">
+                <form method="POST"
+      action="{% url 'register' %}"
+      id="registration-form">
 
-                    {% csrf_token %}
+    {% csrf_token %}
 
-                    <!-- Full Name -->
-                    <div class="mb-3">
+    <!-- Name -->
+    <div class="mb-3">
 
-                        <label for="name" class="form-label small fw-semibold">
-                            Name<span class="text-danger">*</span>
-                        </label>
+        <label for="id_name" class="form-label fw-semibold">
+            Name <span class="text-danger">*</span>
+        </label>
 
-                        <div class="input-group input-group-sm">
+        <input type="text"
+               name="name"
+               id="id_name"
+               value="{{ form.name.value|default:'' }}"
+               class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+               required>
 
-                            <span class="input-group-text bg-white">
-                                <i class="bi bi-person text-primary"></i>
-                            </span>
+        <div class="invalid-feedback" id="name-error">
+            {% for error in form.name.errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
 
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="name"
-                                name="name"
-                                placeholder="Enter full name"
-                                autocomplete="name"
-                                required>
+    </div>
 
-                        </div>
 
-                    </div>
+    <!-- Email -->
+    <div class="mb-3">
 
-                    <!-- Email -->
-                    <div class="mb-3">
+        <label for="id_email" class="form-label fw-semibold">
+            Email <span class="text-danger">*</span>
+        </label>
 
-                        <label for="email" class="form-label small fw-semibold">
-                            Email Address<span class="text-danger">*</span>
-                        </label>
+        <input type="email"
+               name="email"
+               id="id_email"
+               value="{{ form.email.value|default:'' }}"
+               class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+               autocomplete="email"
+               required>
 
-                        <div class="input-group input-group-sm">
+        <div class="invalid-feedback" id="email-error">
+            {% for error in form.email.errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
 
-                            <span class="input-group-text bg-white">
-                                <i class="bi bi-envelope text-primary"></i>
-                            </span>
+        <div class="valid-feedback" id="email-success">
+            Email is available.
+        </div>
 
-                            <input
-                                type="email"
-                                class="form-control"
-                                id="email"
-                                name="email"
-                                placeholder="Enter email address"
-                                autocomplete="email"
-                                required>
+    </div>
 
-                        </div>
 
-                    </div>
+    <!-- Password -->
+    <div class="mb-3">
 
-                    <!-- Password -->
-                    <div class="mb-3">
+        <label for="id_password" class="form-label fw-semibold">
+            Password <span class="text-danger">*</span>
+        </label>
 
-                        <label for="password" class="form-label small fw-semibold">
-                            Password<span class="text-danger">*</span>
-                        </label>
+        <input type="password"
+               name="password"
+               id="id_password"
+               class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+               autocomplete="new-password"
+               required>
 
-                        <div class="input-group input-group-sm">
+        <div class="invalid-feedback" id="password-error">
+            {% for error in form.password.errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
 
-                            <span class="input-group-text bg-white">
-                                <i class="bi bi-lock text-primary"></i>
-                            </span>
+    </div>
 
-                            <input
-                                type="password"
-                                class="form-control"
-                                id="password"
-                                name="password"
-                                placeholder="Password must be atleast 8 characters"
-                                autocomplete="new-password"
-                                required>
 
-                        </div>
+    <!-- Confirm Password -->
+    <div class="mb-4">
 
-                    </div>
+        <label for="id_confirm_password" class="form-label fw-semibold">
+            Confirm Password <span class="text-danger">*</span>
+        </label>
 
-                    <!-- Confirm Password -->
-                    <div class="mb-3">
+        <input type="password"
+               name="confirm_password"
+               id="id_confirm_password"
+               class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}"
+               autocomplete="new-password"
+               required>
 
-                        <label for="confirm_password" class="form-label small fw-semibold">
-                            Confirm Password<span class="text-danger">*</span>
-                        </label>
+        <div class="invalid-feedback" id="confirm-password-error">
+            {% for error in form.confirm_password.errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
 
-                        <div class="input-group input-group-sm">
+        <div class="valid-feedback">
+            Passwords match.
+        </div>
 
-                            <span class="input-group-text bg-white">
-                                <i class="bi bi-shield-lock text-primary"></i>
-                            </span>
+    </div>
 
-                            <input
-                                type="password"
-                                class="form-control"
-                                id="confirm_password"
-                                name="confirm_password"
-                                placeholder="Confirm password"
-                                autocomplete="new-password"
-                                required>
 
-                        </div>
+    <button type="submit"
+            class="btn btn-primary w-100">
+        Create Account
+    </button>
 
-                    </div>
-                    {% if messages %}
-                        {% for message in messages %}
-                            {% if 'inline_error' in message.tags %}
-
-                                <div class="text-danger small mt-2">
-                                    <i class="bi bi-exclamation-circle me-1"></i>
-                                    {{ message }}
-                                </div>
-
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-
-                    <!-- Register Button -->
-                    <div class="d-grid mb-3">
-
-                        <button
-                            type="submit"
-                            class="btn btn-primary btn-sm">
-
-                            <i class="bi bi-person-check-fill me-2"></i>
-                            Create Account
-
-                        </button>
-
-                    </div>
-
-                </form>
+</form>
 
                 <div class="text-center small">
 
@@ -194,5 +172,318 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("registration-form");
+
+    const emailInput = document.getElementById("id_email");
+    const emailError = document.getElementById("email-error");
+
+    const passwordInput = document.getElementById("id_password");
+    const passwordError = document.getElementById("password-error");
+
+    const confirmPasswordInput =
+        document.getElementById("id_confirm_password");
+
+    const confirmPasswordError =
+        document.getElementById("confirm-password-error");
+
+    const csrfToken =
+        document.querySelector(
+            "[name=csrfmiddlewaretoken]"
+        ).value;
+
+    let emailTimer = null;
+    let emailRequestController = null;
+
+
+    function showError(input, errorElement, message) {
+
+        input.classList.remove("is-valid");
+        input.classList.add("is-invalid");
+
+        errorElement.textContent = message;
+
+    }
+
+
+    function showValid(input) {
+
+        input.classList.remove("is-invalid");
+        input.classList.add("is-valid");
+
+    }
+
+
+    function clearValidation(input, errorElement) {
+
+        input.classList.remove("is-invalid");
+        input.classList.remove("is-valid");
+
+        if (errorElement) {
+            errorElement.textContent = "";
+        }
+
+    }
+
+
+    /*
+     * Email live validation
+     */
+    emailInput.addEventListener("input", function () {
+
+        clearTimeout(emailTimer);
+
+        if (emailRequestController) {
+            emailRequestController.abort();
+        }
+
+        const email = emailInput.value.trim().toLowerCase();
+
+        clearValidation(emailInput, emailError);
+
+        if (email === "") {
+            return;
+        }
+
+        if (email.includes(" ")) {
+
+            showError(
+                emailInput,
+                emailError,
+                "Email cannot contain spaces."
+            );
+
+            return;
+        }
+
+        const allowedEmailPattern =
+            /^[a-zA-Z0-9._%+-]+@(gmail\.com|inessconsulting\.com)$/i;
+
+        if (!allowedEmailPattern.test(email)) {
+
+            showError(
+                emailInput,
+                emailError,
+                "Only @gmail.com or @inessconsulting.com email addresses are accepted."
+            );
+
+            return;
+        }
+
+        /*
+         * Wait 500 milliseconds after typing stops
+         * before checking the database.
+         */
+        emailTimer = setTimeout(async function () {
+
+            emailRequestController = new AbortController();
+
+            try {
+
+                const response = await fetch(
+                    "{% url 'validate_registration_email' %}",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/x-www-form-urlencoded",
+
+                            "X-CSRFToken": csrfToken
+                        },
+
+                        body: new URLSearchParams({
+                            email: email
+                        }),
+
+                        signal: emailRequestController.signal
+                    }
+                );
+
+                const data = await response.json();
+
+                /*
+                 * Ignore an old response when the user
+                 * has already changed the email.
+                 */
+                if (
+                    emailInput.value.trim().toLowerCase()
+                    !== email
+                ) {
+                    return;
+                }
+
+                if (data.valid) {
+
+                    showValid(emailInput);
+
+                } else {
+
+                    showError(
+                        emailInput,
+                        emailError,
+                        data.message
+                    );
+
+                }
+
+            } catch (error) {
+
+                if (error.name !== "AbortError") {
+
+                    clearValidation(
+                        emailInput,
+                        emailError
+                    );
+
+                    console.error(
+                        "Email validation failed:",
+                        error
+                    );
+
+                }
+
+            }
+
+        }, 500);
+
+    });
+
+
+    /*
+     * Password length validation
+     */
+    passwordInput.addEventListener("input", function () {
+
+        const password = passwordInput.value;
+
+        if (password === "") {
+
+            clearValidation(
+                passwordInput,
+                passwordError
+            );
+
+            validatePasswordMatch();
+
+            return;
+        }
+
+        if (password.length < 8) {
+
+            showError(
+                passwordInput,
+                passwordError,
+                "Password must contain at least 8 characters."
+            );
+
+        } else {
+
+            showValid(passwordInput);
+
+        }
+
+        validatePasswordMatch();
+
+    });
+
+
+    /*
+     * Confirm password validation
+     */
+    function validatePasswordMatch() {
+
+        const password = passwordInput.value;
+        const confirmPassword =
+            confirmPasswordInput.value;
+
+        if (confirmPassword === "") {
+
+            clearValidation(
+                confirmPasswordInput,
+                confirmPasswordError
+            );
+
+            return false;
+        }
+
+        if (password !== confirmPassword) {
+
+            showError(
+                confirmPasswordInput,
+                confirmPasswordError,
+                "Password and confirm password do not match."
+            );
+
+            return false;
+        }
+
+        showValid(confirmPasswordInput);
+
+        return true;
+
+    }
+
+
+    confirmPasswordInput.addEventListener(
+        "input",
+        validatePasswordMatch
+    );
+
+
+    /*
+     * Stop obvious invalid data before submission.
+     * Django will still validate everything again.
+     */
+    form.addEventListener("submit", function (event) {
+
+        const email = emailInput.value
+            .trim()
+            .toLowerCase();
+
+        const gmailPattern =
+            /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+
+        let hasError = false;
+
+        if (!gmailPattern.test(email)) {
+
+            showError(
+                emailInput,
+                emailError,
+                "Enter a valid @gmail.com email address."
+            );
+
+            hasError = true;
+
+        }
+
+        if (passwordInput.value.length < 8) {
+
+            showError(
+                passwordInput,
+                passwordError,
+                "Password must contain at least 8 characters."
+            );
+
+            hasError = true;
+
+        }
+
+        if (!validatePasswordMatch()) {
+            hasError = true;
+        }
+
+        if (hasError) {
+            event.preventDefault();
+        }
+
+    });
+
+});
+</script>
 
 {% endblock %}

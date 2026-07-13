@@ -10,51 +10,57 @@ from .tasks import send_invalid_excel_email
 from django.db import transaction
 from django.conf import settings
 from django.utils import timezone
-
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from .forms import RegistrationForm
 
 User = get_user_model()
 
 
+@require_POST
+def validate_registration_email(request):
+
+    email = request.POST.get("email", "").strip().lower()
+
+    if not email:
+        return JsonResponse({"valid": False,"message": "Email is required."})
+
+    if " " in email:
+        return JsonResponse({"valid": False,"message": "Email cannot contain spaces."})
+
+    if not email.endswith(("@gmail.com","@inessconsulting.com")):
+        return JsonResponse({"valid": False,"message": "Only @gmail.com and @inessconsulting.com are accepted."})
+
+    username = email.split("@", 1)[0]
+
+    email_exists = User.objects.filter(email__iexact=email).exists()
+
+    username_exists = User.objects.filter(username__iexact=username).exists()
+
+    if email_exists or username_exists:
+
+        return JsonResponse({"valid": False,"message": "An account with this email already exists."})
+
+    return JsonResponse({"valid": True,"message": "Email is available."})
+
+
 def register(request):
 
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        email = request.POST.get('email').strip().lower()
-        username = email.split('@')[0]
-        password = request.POST.get('password')
-        confirm_password = request.POST.get('confirm_password')
+    form = RegistrationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
 
+        user = form.save()
 
-        if password != confirm_password:
-            messages.error(request, "Passwords do not match", extra_tags="inline_error")
-            return redirect('register')
-
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists", extra_tags="inline_error")
-            return redirect('register')
-
-        if not email.endswith(("@gmail.com","@inessconsulting.com")):
-            messages.error(request, "Only Gmail addresses are allowed.", extra_tags="inline_error")
-            return redirect('register')
-
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "Email already exists", extra_tags="inline_error")
-            return redirect('register')
-
-        if len(password) < 8:
-            messages.error(request, "Password must be at least 8 characters long", extra_tags="inline_error")
-            return redirect('register')
-
-        User.objects.create_user(
-            username=username,
-            email=email,
-            password=password,
-            first_name=name,
+        messages.success(
+            request,
+            f"Account created successfully for {user.username}."
         )
-        messages.success(request,f"Account Created Successfully.<br>Your username is <strong>{username}</strong>",extra_tags="register_success")
-        return redirect('login')
 
-    return render(request, 'register.html')
+        return redirect("login")
+
+    return render(request,"register.html",{"form": form})
+
+
 
 
 def userlogin(request):
