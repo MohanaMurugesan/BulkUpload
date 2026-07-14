@@ -227,6 +227,8 @@ def update_product(request, product_id):
         else:
             try:
                 price_value = float(price)
+                if price_value <= 0:
+                    errors.append("Price must be greater than zero")
             except:
                 errors.append("Invalid Price")
                 price_value = 0
