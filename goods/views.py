@@ -675,6 +675,61 @@ def import_products(request):
 
 
 @login_required(login_url='login')
+@require_POST
+def save_single_row(request):
+    """
+    AJAX endpoint: validates and immediately imports one corrected row.
+    Removes it from the session on success so it disappears from the table.
+    Returns JSON:
+      { "status": "valid" }                        — row imported, remove from table
+      { "status": "invalid", "errors": [...] }     — still broken, show updated errors
+    """
+
+    preview_data = request.session.get("preview_data", [])
+
+    if not preview_data:
+        return JsonResponse({"status": "error", "message": "No preview data in session."}, status=400)
+
+    try:
+        row_index = int(request.POST.get("row_index", -1))
+    except (ValueError, TypeError):
+        return JsonResponse({"status": "error", "message": "Invalid row index."}, status=400)
+
+    if row_index < 0 or row_index >= len(preview_data):
+        return JsonResponse({"status": "error", "message": "Row index out of range."}, status=400)
+
+    original_row = preview_data[row_index]
+
+    row_number  = request.POST.get("row_number",  original_row.get("row_number"))
+    name        = request.POST.get("name",        original_row.get("name", ""))
+    category    = request.POST.get("category",    original_row.get("category", ""))
+    shop_name   = request.POST.get("shop_name",   original_row.get("shop_name", ""))
+    description = request.POST.get("description", original_row.get("description", ""))
+    price       = request.POST.get("price",       original_row.get("price", ""))
+
+    row_data = validate_preview_row(row_number, name, category, shop_name, description, price)
+
+    if row_data["valid"]:
+        # Import immediately
+        import_valid_rows(request, [row_data])
+
+        # Remove from session
+        preview_data.pop(row_index)
+        request.session["preview_data"] = preview_data
+        request.session.modified = True
+
+        return JsonResponse({"status": "valid"})
+
+    else:
+        # Update the session entry with latest values so it stays in sync
+        preview_data[row_index] = row_data
+        request.session["preview_data"] = preview_data
+        request.session.modified = True
+
+        return JsonResponse({"status": "invalid", "errors": row_data["errors"]})
+
+
+@login_required(login_url='login')
 def change_password(request):
 
     if request.method == "POST":

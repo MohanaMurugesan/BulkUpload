@@ -85,7 +85,18 @@
 
             <div class="px-5 pb-3">
 
-                <div class="d-flex justify-content-end gap-2 flex-wrap">
+                <div class="d-flex justify-content-between gap-2 flex-wrap">
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="import"
+                        class="btn btn-outline-secondary px-4">
+
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back
+
+                    </button>
 
                     <button
                         type="submit"
@@ -97,7 +108,6 @@
                         Save & Import Corrected Rows
 
                     </button>
-
 
                 </div>
 
@@ -132,7 +142,7 @@
 
                             {% for p in products %}
 
-                            <tr>
+                            <tr data-row-index="{{ forloop.counter0 }}">
 
                                 <!-- Row Number -->
 
@@ -423,31 +433,113 @@ $(document).ready(function () {
     });
 
 
-    // Save edited row visually
+    // Save edited row — AJAX validate + import
 
     $(document).on("click", ".save-btn", function () {
 
-        const row = $(this).closest("tr");
+        const btn = $(this);
+        const row = btn.closest("tr");
+        const rowIndex = row.data("row-index");
 
-        row.find(".edit-input").each(function () {
+        // Collect edited values
+        const payload = {
+            csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").first().val(),
+            row_index:   rowIndex,
+            row_number:  row.find("input[name^='row_number']").val(),
+            name:        row.find("input[data-field='name']").val(),
+            category:    row.find("input[data-field='category']").val(),
+            shop_name:   row.find("input[data-field='shop_name']").val(),
+            description: row.find("input[data-field='description']").val(),
+            price:       row.find("input[data-field='price']").val()
+        };
 
-            const input = $(this);
-            const field = input.data("field");
-            const value = input.val().trim() !== "" ? input.val() : "-";
+        btn.prop("disabled", true);
 
-            const span = row.find('.view-value[data-target="' + field + '"]');
+        $.post("/save-row/", payload)
+            .done(function (response) {
 
-            span.text(value);
+                if (response.status === "valid") {
 
-            input.addClass("d-none");
+                    // Remove from DataTable
+                    if (previewTable) {
+                        previewTable.row(row).remove().draw();
+                    } else {
+                        row.remove();
+                    }
 
-        });
+                    // Update badge counts
+                    const invalidBadge = $(".badge.bg-danger.fs-6");
+                    const current = parseInt(invalidBadge.text().replace(/\D/g, "")) || 0;
+                    if (current > 1) {
+                        invalidBadge.text("Invalid: " + (current - 1));
+                    } else {
+                        invalidBadge.text("Invalid: 0");
+                    }
 
-        row.find(".view-value").removeClass("d-none");
+                    Swal.fire({
+                        icon: "success",
+                        title: "Imported!",
+                        html: "Row imported successfully and removed from the list.",
+                        toast: true,
+                        position: "top-end",
+                        showConfirmButton: false,
+                        timer: 2500,
+                        timerProgressBar: true
+                    });
 
-        row.find(".save-btn").addClass("d-none");
-        row.find(".cancel-btn").addClass("d-none");
-        row.find(".edit-btn").removeClass("d-none");
+                } else {
+
+                    // Still invalid — show updated errors, switch back to view mode
+                    const errors = response.errors || [];
+                    const errorCell = row.find("td:nth-child(7)");
+                    errorCell.html(
+                        errors.map(e => '<span class="badge bg-danger mb-1">' + e + '</span>').join(' ')
+                    );
+
+                    // Update view-value spans
+                    row.find(".edit-input").each(function () {
+                        const input = $(this);
+                        const field = input.data("field");
+                        const val = input.val().trim() !== "" ? input.val() : "-";
+                        row.find('.view-value[data-target="' + field + '"]').text(val);
+                        input.addClass("d-none");
+                    });
+
+                    row.find(".view-value").removeClass("d-none");
+                    row.find(".save-btn").addClass("d-none");
+                    row.find(".cancel-btn").addClass("d-none");
+                    row.find(".edit-btn").removeClass("d-none");
+
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Still Invalid",
+                        html: "Errors: " + errors.join(", "),
+                        toast: true,
+                        position: "top-end",
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+
+                }
+
+            })
+            .fail(function () {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "Something went wrong. Please try again.",
+                    toast: true,
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+
+            })
+            .always(function () {
+                btn.prop("disabled", false);
+            });
 
     });
 

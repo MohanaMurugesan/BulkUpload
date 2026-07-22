@@ -19,7 +19,8 @@ urlpatterns = [
     path('update/<int:product_id>/', update_product, name='update_product'),
     path('change-password/', change_password, name='change_password'),
     path('import-products/', import_products, name='import_products'),
-    path('download-template',download_template,name="download_template")
+    path('download-template',download_template,name="download_template"),
+    path('save-row/', save_single_row, name='save_single_row'),
 ]
 
 if settings.DEBUG:
